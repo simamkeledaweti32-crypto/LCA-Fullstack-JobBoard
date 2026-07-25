@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JobBoard ZA</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <style>
+    body { font-family: Arial; padding: 20px; background: #f5f5f5; }
+    .job-card { background: white; padding: 15px; margin: 10px 0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    input, textarea { width: 100%; padding: 8px; margin: 5px 0; }
+    button { padding: 10px 15px; margin: 5px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <h1>JobBoard ZA</h1>
+    
+    <h2>Add New Job</h2>
+    <input v-model="newJob.title" placeholder="Job Title">
+    <input v-model="newJob.company" placeholder="Company">
+    <input v-model="newJob.location" placeholder="Location">
+    <textarea v-model="newJob.description" placeholder="Description"></textarea>
+    <button @click="addJob">Post Job</button>
+
+    <h2>Available Jobs</h2>
+    <div v-for="job in jobs" :key="job.id" class="job-card">
+      <h3>{{ job.title }}</h3>
+      <p><b>{{ job.company }}</b> - {{ job.location }}</p>
+      <p>{{ job.description }}</p>
+      <button @click="deleteJob(job.id)">Delete</button>
+    </div>
+  </div>
+
+  <script>
+    const { createApp } = Vue;
+    const API_URL = 'http://localhost:5000';
+
+    createApp({
+      data() {
+        return {
+          jobs: [],
+          newJob: { title: '', company: '', location: '', description: '' }
+        }
+      },
+      methods: {
+        async fetchJobs() {
+          const res = await axios.get(`${API_URL}/jobs`);
+          this.jobs = res.data;
+        },
+        async addJob() {
+          await axios.post(`${API_URL}/jobs`, this.newJob);
+          this.newJob = { title: '', company: '', location: '', description: '' };
+          this.fetchJobs();
+        },
+        async deleteJob(id) {
+          await axios.delete(`${API_URL}/jobs/${id}`);
+          this.fetchJobs();
+        }
+      },
+      mounted() {
+        this.fetchJobs();
+      }
+    }).mount('#app');
+  </script>
+</body>
+  </html>
